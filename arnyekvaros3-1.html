@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Árnyékváros</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ── THEME VARIABLES ── */
+:root {
+  --bg:#06090f; --card:#0e1520; --card2:#141e2e; --border:rgba(255,255,255,.07);
+  --text:#c8bca0; --dim:#3a4558; --mist:#7a90b0;
+  --a:#c9a84c; --a2:#e8c97a; --glow:rgba(201,168,76,.16);
+  --red:#c0392b; --green:#1e8449;
+}
+body.t-classic { --a:#c9a84c; --a2:#e8c97a; --glow:rgba(201,168,76,.16); }
+body.t-time    { --a:#2e86c1; --a2:#5dade2; --glow:rgba(46,134,193,.18); }
+body.t-blind   { --a:#7d3c98; --a2:#bb8fce; --glow:rgba(125,60,152,.18); }
+body.t-coop    { --a:#1a7a4a; --a2:#2ecc71; --glow:rgba(26,122,74,.18); }
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',serif;min-height:100vh;overflow-x:hidden;transition:--a .6s;}
+
+/* ── ANIMATED BG ── */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-stars{
+  background:
+    radial-gradient(1px 1px at 7% 14%,rgba(255,255,255,.45) 0%,transparent 100%),
+    radial-gradient(1px 1px at 23% 57%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 46% 7%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 65% 80%,rgba(255,255,255,.35) 0%,transparent 100%),
+    radial-gradient(1px 1px at 82% 31%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1px 1px at 17% 89%,rgba(255,255,255,.25) 0%,transparent 100%),
+    radial-gradient(1px 1px at 55% 43%,rgba(255,255,255,.3) 0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 66%,rgba(255,255,255,.4) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 37% 72%,var(--a2) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 11%,var(--a2) 0%,transparent 100%);
+}
+.bg-fog{background:radial-gradient(ellipse 100% 60% at 50% 110%,rgba(10,25,55,.6) 0%,transparent 60%);}
+.bg-glow{background:radial-gradient(ellipse 70% 40% at 50% 50%,var(--glow) 0%,transparent 70%);opacity:0;transition:opacity 1s;}
+body:not(.t-classic) .bg-glow{opacity:1;}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:18px 14px 70px;}
+
+/* ── HEADER ── */
+header{text-align:center;padding:26px 0 18px;border-bottom:1px solid rgba(201,168,76,.15);margin-bottom:22px;}
+.logo{font-family:'Cinzel',serif;font-size:clamp(2rem,6vw,3.6rem);font-weight:900;letter-spacing:.12em;
+  background:linear-gradient(135deg,#c9a84c 0%,#e8c97a 40%,#c9a84c 70%,#a07830 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.logo-sub{font-style:italic;font-size:.95rem;color:var(--mist);letter-spacing:.3em;margin-top:4px;text-transform:uppercase;}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:7px 0 0;}
+.orn-line{flex:1;max-width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);}
+.orn-dia{width:5px;height:5px;background:var(--a);transform:rotate(45deg);}
+
+/* ── SCREENS ── */
+.screen{display:none;animation:fadeUp .4s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.4;}
+.card h2{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--a);margin-bottom:13px;letter-spacing:.08em;}
+
+/* ── SELECTION BUTTONS ── */
+.sel-row{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0;}
+.sel-btn{flex:1;min-width:85px;padding:12px 7px;border:1px solid rgba(255,255,255,.09);border-radius:8px;
+  background:var(--card2);color:var(--mist);font-family:'Cinzel',serif;font-size:.78rem;
+  letter-spacing:.04em;cursor:pointer;transition:all .2s;text-align:center;}
+.sel-btn:hover{border-color:rgba(255,255,255,.2);color:var(--text);}
+.sel-btn.active{border-color:var(--a);background:rgba(201,168,76,.08);color:var(--a);
+  box-shadow:0 0 16px var(--glow);}
+.sel-btn.active.t-time{border-color:var(--a);background:rgba(46,134,193,.08);color:var(--a);}
+.sel-btn.active.t-blind{border-color:var(--a);background:rgba(125,60,152,.08);color:var(--a);}
+.sel-btn.active.t-coop{border-color:var(--a);background:rgba(26,122,74,.08);color:var(--a);}
+.sel-sub{display:block;font-size:.65rem;color:var(--dim);margin-top:3px;font-family:'Crimson Pro',serif;font-style:italic;letter-spacing:0;font-weight:300;}
+.sel-btn.active .sel-sub{color:var(--mist);}
+
+/* ── MODE PREVIEW ── */
+.mode-desc{background:var(--card2);border-radius:8px;padding:12px 16px;margin-top:10px;
+  font-size:.9rem;color:var(--mist);line-height:1.65;border-left:3px solid var(--a);
+  transition:border-color .3s;}
+
+/* ── BUTTONS ── */
+.btn-go{display:block;width:100%;padding:15px;
+  background:linear-gradient(135deg,rgba(201,168,76,.5),var(--a),rgba(201,168,76,.5));
+  border:none;border-radius:8px;font-family:'Cinzel',serif;font-size:.95rem;
+  letter-spacing:.12em;color:#06090f;font-weight:700;cursor:pointer;transition:all .3s;margin-top:10px;}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 28px var(--glow);}
+.btn-sm{padding:9px 16px;background:transparent;border:1px solid rgba(255,255,255,.12);
+  border-radius:7px;font-family:'Cinzel',serif;font-size:.74rem;letter-spacing:.07em;
+  color:var(--mist);cursor:pointer;transition:all .2s;}
+.btn-sm:hover{color:var(--a);border-color:var(--a);}
+
+/* ── STAT BAR ── */
+.stat-bar{display:flex;gap:9px;margin-bottom:13px;flex-wrap:wrap;align-items:center;}
+.pill{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:20px;
+  padding:5px 13px;font-size:.8rem;color:var(--mist);display:flex;align-items:center;gap:5px;}
+.pill strong{color:var(--a);font-family:'Cinzel',serif;font-size:.85rem;}
+.lives-row{display:flex;gap:3px;}
+.life{font-size:.9rem;transition:all .3s;}
+.life.dead{filter:grayscale(1);opacity:.22;}
+
+/* ── TIMER ── */
+#timer-txt{font-family:'Share Tech Mono',monospace;font-size:1.35rem;color:var(--a);letter-spacing:.04em;transition:color .3s;}
+#timer-txt.urgent{color:#e74c3c;animation:urgentBlink .5s ease infinite;}
+@keyframes urgentBlink{0%,100%{opacity:1;}50%{opacity:.4;}}
+.timer-track{height:3px;background:var(--card2);border-radius:2px;margin-bottom:11px;overflow:hidden;}
+.timer-fill{height:100%;background:var(--a);border-radius:2px;transition:width .95s linear,background .3s;}
+
+/* ── GAME GRID ── */
+.game-layout{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+@media(max-width:650px){.game-layout{grid-template-columns:1fr;}}
+.panel{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:17px;position:relative;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.3;}
+.ptitle{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.14em;color:var(--a);
+  text-transform:uppercase;margin-bottom:13px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06);}
+
+#city-grid{display:grid;gap:5px;}
+.cell{aspect-ratio:1;background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;padding:3px;position:relative;overflow:hidden;}
+.cell::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,var(--glow),transparent 70%);
+  opacity:0;transition:opacity .3s;}
+.cell:hover::after{opacity:1;}
+.cell:hover{border-color:rgba(255,255,255,.25);transform:scale(1.05);box-shadow:0 4px 14px rgba(0,0,0,.4);}
+.cell.sel{border-color:var(--a);background:rgba(201,168,76,.07);
+  box-shadow:0 0 16px var(--glow),inset 0 0 14px var(--glow);}
+.cell.elim{opacity:.2;pointer-events:none;}
+.cell.flash-win{border-color:var(--a2);animation:flashWin 1s ease 3;}
+.cell.flash-lose{border-color:var(--red);animation:flashLose .4s ease;}
+@keyframes flashWin{0%,100%{box-shadow:0 0 6px var(--glow);}50%{box-shadow:0 0 40px rgba(232,201,122,.7);}}
+@keyframes flashLose{0%,100%{transform:none;}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.cicon{font-size:clamp(.8rem,2.5vw,1.35rem);line-height:1;transition:filter .3s;}
+.cname{font-size:clamp(.42rem,.85vw,.6rem);color:var(--mist);text-align:center;margin-top:3px;line-height:1.2;}
+.cell.sel .cname{color:var(--a2);}
+
+/* blind mode */
+body.t-blind .cname{visibility:hidden;}
+body.t-blind .cell.revealed .cname,
+body.t-blind .cell.sel .cname{visibility:visible;color:var(--a2);}
+.blind-q{position:absolute;font-size:.9rem;color:rgba(255,255,255,.08);pointer-events:none;}
+body:not(.t-blind) .blind-q{display:none;}
+body.t-blind .cell.revealed .blind-q,
+body.t-blind .cell.sel .blind-q{display:none;}
+
+/* ── CLUES ── */
+.clues-list{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;padding-right:2px;}
+.clue{background:var(--card2);border-radius:7px;padding:9px 11px;font-size:.88rem;
+  line-height:1.55;color:#a8a090;border-left:3px solid rgba(255,255,255,.08);animation:clueIn .3s ease;}
+@keyframes clueIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:none;}}
+.clue.true-c{border-left-color:rgba(201,168,76,.35);}
+.clue.lie-c{border-left-color:rgba(192,57,43,.35);}
+.clue-num{font-family:'Cinzel',serif;font-size:.62rem;color:var(--a);display:block;
+  margin-bottom:2px;letter-spacing:.1em;}
+
+/* coop clue ownership */
+.clue.p1-clue{border-left-color:rgba(46,134,193,.5);}
+.clue.p2-clue{border-left-color:rgba(26,122,74,.5);}
+.clue-owner{font-size:.6rem;padding:1px 5px;border-radius:3px;font-family:'Cinzel',serif;
+  letter-spacing:.04em;margin-left:5px;vertical-align:middle;}
+.owner-p1{background:rgba(46,134,193,.2);color:#5dade2;}
+.owner-p2{background:rgba(26,122,74,.2);color:#2ecc71;}
+
+/* ── CONTROLS ── */
+.ctrl-row{display:flex;gap:7px;margin-top:9px;}
+.ctrl-btn{flex:1;padding:10px 7px;border-radius:7px;font-family:'Cinzel',serif;
+  font-size:.72rem;letter-spacing:.07em;cursor:pointer;transition:all .2s;border:1px solid rgba(255,255,255,.1);}
+.ctrl-btn:disabled{opacity:.3;cursor:not-allowed;}
+.btn-guess{background:transparent;border-color:rgba(201,168,76,.3);color:var(--a);}
+.btn-guess:hover:not(:disabled){background:rgba(201,168,76,.08);box-shadow:0 0 14px var(--glow);}
+.btn-clue{background:var(--card2);color:var(--mist);}
+.btn-clue:hover:not(:disabled){color:var(--a);border-color:var(--a);}
+
+.prog-track{height:2px;background:var(--card2);border-radius:1px;margin-top:7px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--a);border-radius:1px;transition:width .35s ease;}
+
+/* ── MSG ── */
+.msg{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:8px;
+  padding:11px 15px;margin-top:11px;font-size:.9rem;color:#9a9080;line-height:1.6;min-height:42px;position:relative;}
+.msg::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.3;}
+
+/* ── COOP ── */
+.coop-bar{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:10px;
+  padding:14px 18px;margin-bottom:13px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.player-tag{display:flex;align-items:center;gap:7px;font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.06em;}
+.p-dot{width:10px;height:10px;border-radius:50%;}
+.p1-dot{background:#3498db;}
+.p2-dot{background:#2ecc71;}
+.active-player{color:var(--a);font-weight:700;}
+.inactive-player{color:var(--dim);}
+.coop-arrow{color:var(--dim);font-size:1.1rem;}
+.coop-hint{font-size:.8rem;color:var(--mist);font-style:italic;margin-left:auto;}
+
+/* ── SCORE ── */
+.score-display{font-family:'Share Tech Mono',monospace;font-size:1.1rem;color:var(--a);}
+
+/* ── END ── */
+.end-wrap{max-width:540px;margin:0 auto;}
+.end-card{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:34px 26px;text-align:center;}
+.end-icon{font-size:3rem;margin-bottom:13px;}
+.end-title{font-family:'Cinzel',serif;font-size:1.65rem;font-weight:700;color:var(--a);letter-spacing:.08em;margin-bottom:9px;}
+.end-body{font-size:.98rem;color:#a09080;line-height:1.75;margin-bottom:16px;}
+.end-reveal{background:var(--card2);border-radius:8px;padding:13px;margin:12px 0 18px;
+  text-align:left;font-size:.85rem;color:var(--mist);line-height:1.75;}
+.end-reveal strong{color:var(--a);}
+.score-final{font-family:'Cinzel',serif;font-size:2.2rem;color:var(--a);
+  text-shadow:0 0 30px var(--glow);margin:8px 0 18px;}
+.btn-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+
+/* ── BADGE ── */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'Cinzel',serif;
+  font-size:.6rem;letter-spacing:.07em;margin-left:7px;vertical-align:middle;}
+.badge-classic{background:rgba(201,168,76,.12);color:#c9a84c;border:1px solid rgba(201,168,76,.2);}
+.badge-time{background:rgba(46,134,193,.12);color:#5dade2;border:1px solid rgba(46,134,193,.2);}
+.badge-blind{background:rgba(125,60,152,.12);color:#bb8fce;border:1px solid rgba(125,60,152,.2);}
+.badge-coop{background:rgba(26,122,74,.12);color:#2ecc71;border:1px solid rgba(26,122,74,.2);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+</style>
+</head>
+<body class="t-classic">
+
+<div class="bg bg-stars"></div>
+<div class="bg bg-fog"></div>
+<div class="bg bg-glow"></div>
+
+<div class="wrap">
+<header>
+  <div class="logo">Árnyékváros</div>
+  <div class="logo-sub">A dedukció misztériuma</div>
+  <div class="orn"><div class="orn-line"></div><div class="orn-dia"></div><div class="orn-line"></div></div>
+</header>
+
+<!-- ══ INTRO ══════════════════════════════════════════════════════════════════ -->
+<div id="s-intro" class="screen active">
+  <div class="card">
+    <h2>A Legenda</h2>
+    <p style="font-size:1.03rem;line-height:1.8;color:#a89a7a;">
+      Árnyékváros épületei között egy titkos szív lakozik. A szemtanúk nyomokat osztanak meg – de vannak köztük, akik hazudnak. Találd meg a szívet, mielőtt a köd elnyel!
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Pályaméret</h2>
+    <div class="sel-row" id="size-row">
+      <button class="sel-btn" data-size="2" onclick="pick('size',2,this)">2 × 2<span class="sel-sub">4 épület · Mini</span></button>
+      <button class="sel-btn active" data-size="3" onclick="pick('size',3,this)">3 × 3<span class="sel-sub">9 épület · Alap</span></button>
+      <button class="sel-btn" data-size="4" onclick="pick('size',4,this)">4 × 4<span class="sel-sub">16 épület · Haladó</span></button>
+      <button class="sel-btn" data-size="5" onclick="pick('size',5,this)">5 × 5<span class="sel-sub">25 épület · Mester</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nehézség</h2>
+    <div class="sel-row" id="diff-row">
+      <button class="sel-btn active" data-diff="easy" onclick="pick('diff','easy',this)">Novícius<span class="sel-sub">Csak igaz nyomok · 5 élet</span></button>
+      <button class="sel-btn" data-diff="med" onclick="pick('diff','med',this)">Nyomozó<span class="sel-sub">1 hazug nyom · 3 élet</span></button>
+      <button class="sel-btn" data-diff="hard" onclick="pick('diff','hard',this)">Mesterdetektív<span class="sel-sub">2 hazug nyom · 2 élet</span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Játékmód</h2>
+    <div class="sel-row" id="mode-row">
+      <button class="sel-btn active" data-mode="classic" onclick="pick('mode','classic',this)">⚔ Klasszikus<span class="sel-sub">Szabad tempó</span></button>
+      <button class="sel-btn" data-mode="time" onclick="pick('mode','time',this)">⏳ Időlimit<span class="sel-sub">Visszaszámlálás</span></button>
+      <button class="sel-btn" data-mode="blind" onclick="pick('mode','blind',this)">👁 Vaknyomozó<span class="sel-sub">Nevek rejtve</span></button>
+      <button class="sel-btn" data-mode="coop" onclick="pick('mode','coop',this)">🤝 Kooperatív<span class="sel-sub">2 játékos · Nyomcsere</span></button>
+    </div>
+    <div class="mode-desc" id="mode-desc">Nyugodt dedukció, nincs időnyomás. Kérj nyomokat, tippelj, gyűjts életet!</div>
+  </div>
+
+  <button class="btn-go" onclick="startGame()">⚜ Belépés a városba</button>
+</div>
+
+<!-- ══ GAME ════════════════════════════════════════════════════════════════════ -->
+<div id="s-game" class="screen">
+  <div class="timer-track" id="timer-track" style="display:none;"><div class="timer-fill" id="timer-fill" style="width:100%;"></div></div>
+
+  <!-- Coop bar -->
+  <div class="coop-bar" id="coop-bar" style="display:none;">
+    <div class="player-tag" id="p1-tag"><div class="p-dot p1-dot"></div><span id="p1-label">1. Játékos</span></div>
+    <div class="coop-arrow">⟷</div>
+    <div class="player-tag" id="p2-tag"><div class="p-dot p2-dot"></div><span id="p2-label">2. Játékos</span></div>
+    <div class="coop-hint" id="coop-hint">Az 1. játékos ad nyomot</div>
+  </div>
+
+  <div class="stat-bar">
+    <div class="pill">Élet: <div class="lives-row" id="lives-disp"></div></div>
+    <div class="pill" id="timer-pill" style="display:none;">⏱ <span id="timer-txt">00:00</span></div>
+    <div class="pill">Nyom: <strong id="clue-ctr">0/0</strong></div>
+    <div class="pill">Pálya: <strong id="size-lbl">3×3</strong></div>
+    <div class="pill" id="score-pill" style="display:none;">Pont: <div class="score-display" id="score-disp">0</div></div>
+    <div class="pill" id="coop-score-pill" style="display:none;">Közös pont: <strong id="coop-score-disp">0</strong></div>
+  </div>
+
+  <div class="game-layout">
+    <div class="panel">
+      <div class="ptitle" id="grid-title">🗺 A Város Térképe</div>
+      <div id="city-grid"></div>
+      <div id="cell-info" style="text-align:center;font-size:.8rem;color:var(--mist);min-height:17px;margin-top:7px;"></div>
+      <div class="ctrl-row">
+        <button class="ctrl-btn btn-guess" id="guess-btn" onclick="makeGuess()" disabled>⚜ Ez a szív!</button>
+        <button class="ctrl-btn btn-clue" id="clue-btn" onclick="revealClue()">+ Nyom</button>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%;"></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle">📜 Szemtanúk Vallomásai</div>
+      <div class="clues-list" id="clues-list"><div style="color:var(--dim);font-style:italic;font-size:.86rem;">Kérd az első nyomot…</div></div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg">Válassz ki egy épületet, majd tippelj, vagy kérj több nyomot!</div>
+</div>
+
+<!-- ══ END ════════════════════════════════════════════════════════════════════ -->
+<div id="s-end" class="screen">
+  <div class="end-wrap">
+    <div class="end-card">
+      <div class="end-icon" id="end-icon">⚜️</div>
+      <div class="end-title" id="end-title"></div>
+      <div class="end-body" id="end-body"></div>
+      <div class="end-reveal" id="end-reveal"></div>
+      <div id="score-end" style="display:none;">
+        <div style="font-family:'Cinzel',serif;font-size:.72rem;color:var(--mist);letter-spacing:.1em;">VÉGSŐ PONTSZÁM</div>
+        <div class="score-final" id="score-end-num">0</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-go" style="max-width:200px;padding:13px;" onclick="startGame()">↺ Újra</button>
+        <button class="btn-sm" onclick="goMenu()">⬅ Főmenü</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /wrap -->
+
+<script>
+// ── BUILDINGS POOL ────────────────────────────────────────────────────────────
+const POOL=[
+  {name:'Könyvtár',icon:'🏛️'},{name:'Katedrális',icon:'⛪'},{name:'Piactér',icon:'🏪'},
+  {name:'Torony',icon:'🏰'},{name:'Kert',icon:'🌿'},{name:'Obszervatórium',icon:'🔭'},
+  {name:'Fogadó',icon:'🍺'},{name:'Alkimista',icon:'⚗️'},{name:'Levéltár',icon:'🗝️'},
+  {name:'Kikötő',icon:'⚓'},{name:'Temető',icon:'🪦'},{name:'Műhely',icon:'🔨'},
+  {name:'Palota',icon:'🏯'},{name:'Kolostor',icon:'🕍'},{name:'Aréna',icon:'🏟️'},
+  {name:'Börtön',icon:'⛓️'},{name:'Malom',icon:'🌾'},{name:'Kórház',icon:'🏥'},
+  {name:'Boszorkányház',icon:'🧙'},{name:'Bankház',icon:'🏦'},{name:'Raktár',icon:'📦'},
+  {name:'Zárda',icon:'🕌'},{name:'Kristálybolt',icon:'💎'},{name:'Kapu',icon:'🚪'},
+  {name:'Csillagtorony',icon:'🌃'},
+];
+
+const MODE_DESCS = {
+  classic: 'Nyugodt dedukció, nincs időnyomás. Kérj nyomokat, tippelj, gyűjts életet!',
+  time:    'Verseny az óra ellen! Minél hamarabb és kevesebb nyomból találod meg a szívet, annál több pontot kapsz.',
+  blind:   'Az épületek neve rejtett – csak akkor tárul fel, ha rákattintasz. Tapogatózás és memória kell!',
+  coop:    '2 játékos felváltva ad nyomokat egymásnak. Az 1. játékos ismeri a szívet és nyomokat ad, a 2. kitalál. Aztán csere!'
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let G = { size:3, diff:'easy', mode:'classic' };
+
+function pick(field, val, btn) {
+  G[field] = val;
+  const rowId = field === 'size' ? 'size-row' : field === 'diff' ? 'diff-row' : 'mode-row';
+  document.querySelectorAll(`#${rowId} .sel-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (field === 'mode') {
+    document.getElementById('mode-desc').textContent = MODE_DESCS[val] || '';
+    document.body.className = 't-' + val;
+  }
+}
+
+// ── START ─────────────────────────────────────────────────────────────────────
+function startGame() {
+  const sz = G.size || 3;
+  const df = G.diff || 'easy';
+  const md = G.mode || 'classic';
+  const N = sz * sz;
+  const cfgs = {
+    easy: { lives:5, clues: Math.min(6, N-1), lies:0 },
+    med:  { lives:3, clues: Math.min(5, N-1), lies:1 },
+    hard: { lives:2, clues: Math.min(4, N-2), lies:2 },
+  };
+  const cfg = cfgs[df];
+
+  const bldgs = shuffle([...POOL]).slice(0, N).map((b,i) => ({
+    ...b, id:i, row:Math.floor(i/sz), col:i%sz
+  }));
+
+  const heartId = Math.floor(Math.random() * N);
+  const allClues = genClues(bldgs, heartId, sz, cfg.clues, cfg.lies);
+
+  const timeLimits = { 2:40, 3:90, 4:150, 5:240 };
+
+  G = {
+    ...G, sz, df, md,
+    bldgs, heartId, N,
+    lives: cfg.lives, maxLives: cfg.lives,
+    clues: allClues, revIdx: 0,
+    elim: new Set(), sel: null, revealed: new Set(),
+    score: 0, timeLeft: timeLimits[sz], timeMax: timeLimits[sz],
+    timerInt: null, gameOver: false,
+    // coop state
+    coopPhase: 'give',   // 'give' = p1 gives clues, 'guess' = p2 guesses
+    coopRound: 1,
+    coopGivenClues: 0,
+    coopMaxClues: Math.min(4, N-1),
+    coopScore: [0,0],
+  };
+
+  document.body.className = 't-' + md;
+  renderGrid();
+  renderLives();
+  document.getElementById('clues-list').innerHTML = '<div style="color:var(--dim);font-style:italic;font-size:.86rem;">Kérd az első nyomot…</div>';
+  document.getElementById('clue-ctr').textContent = `0/${allClues.length}`;
+  document.getElementById('size-lbl').textContent = `${sz}×${sz}`;
+  document.getElementById('cell-info').textContent = '';
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('guess-btn').disabled = true;
+  document.getElementById('clue-btn').disabled = false;
+
+  // Timer
+  const tp = document.getElementById('timer-pill');
+  const tt = document.getElementById('timer-track');
+  if (md === 'time') {
+    tp.style.display = 'flex'; tt.style.display = 'block';
+    document.getElementById('score-pill').style.display = 'flex';
+    document.getElementById('coop-score-pill').style.display = 'none';
+    updateTimerUI();
+    G.timerInt = setInterval(tickTimer, 1000);
+  } else {
+    tp.style.display = 'none'; tt.style.display = 'none';
+    document.getElementById('score-pill').style.display = 'none';
+  }
+
+  // Coop UI
+  const cb = document.getElementById('coop-bar');
+  if (md === 'coop') {
+    cb.style.display = 'flex';
+    document.getElementById('coop-score-pill').style.display = 'flex';
+    updateCoopUI();
+    document.getElementById('guess-btn').disabled = true; // p1 can't guess yet
+    setMsg('🤝 1. Játékos: Te tudod a szívet! Adj nyomokat a 2. játékosnak (max ' + G.coopMaxClues + ' nyom), majd add át a készüléket!');
+  } else {
+    cb.style.display = 'none';
+    setMsg('Tárd fel az első nyomot a nyomozáshoz!');
+  }
+
+  // Grid title badge
+  const gt = document.getElementById('grid-title');
+  const badges = { classic:'', time:'<span class="badge badge-time">IDŐLIMIT</span>',
+    blind:'<span class="badge badge-blind">VAKNYOMOZÓ</span>',
+    coop:'<span class="badge badge-coop">KOOPERATÍV</span>' };
+  gt.innerHTML = '🗺 A Város Térképe' + (badges[md] || '');
+
+  showScreen('s-game');
+}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────────
+function tickTimer() {
+  if (G.gameOver) { clearInterval(G.timerInt); return; }
+  G.timeLeft--;
+  updateTimerUI();
+  if (G.timeLeft <= 0) {
+    clearInterval(G.timerInt);
+    G.gameOver = true;
+    endGame(false, '⏰ Az idő lejárt! A köd örökre elnyel…');
+  }
+}
+function updateTimerUI() {
+  const m = Math.floor(G.timeLeft/60), s = G.timeLeft%60;
+  const el = document.getElementById('timer-txt');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('urgent', G.timeLeft <= 15);
+  const pct = (G.timeLeft / G.timeMax) * 100;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = G.timeLeft<=15 ? '#e74c3c' : G.timeLeft<=30 ? '#e67e22' : 'var(--a)';
+}
+function calcScore() {
+  const tb = G.md==='time' ? G.timeLeft * 10 : 0;
+  const lb = G.lives * 50;
+  const cb = Math.max(0,(G.clues.length - G.revIdx)*20);
+  const sb = (G.sz-2)*30;
+  return tb + lb + cb + sb;
+}
+
+// ── COOP ──────────────────────────────────────────────────────────────────────
+function updateCoopUI() {
+  const isGiving = G.coopPhase === 'give';
+  document.getElementById('p1-label').className = isGiving ? 'active-player' : 'inactive-player';
+  document.getElementById('p2-label').className = isGiving ? 'inactive-player' : 'active-player';
+  document.getElementById('coop-hint').textContent = isGiving
+    ? `1. Játékos ad nyomot (${G.coopGivenClues}/${G.coopMaxClues})`
+    : `2. Játékos tippel`;
+  document.getElementById('clue-btn').disabled = !isGiving || G.coopGivenClues >= G.coopMaxClues;
+  document.getElementById('guess-btn').disabled = !(!isGiving);
+}
+
+// ── GRID ──────────────────────────────────────────────────────────────────────
+function renderGrid() {
+  const grid = document.getElementById('city-grid');
+  grid.style.gridTemplateColumns = `repeat(${G.sz}, 1fr)`;
+  grid.innerHTML = '';
+  G.bldgs.forEach(b => {
+    const c = document.createElement('div');
+    c.className = 'cell';
+    c.id = `c${b.id}`;
+    if (G.elim.has(b.id)) c.classList.add('elim');
+    if (G.sel === b.id) c.classList.add('sel');
+    if (G.md === 'blind' && G.revealed.has(b.id)) c.classList.add('revealed');
+    c.innerHTML = `<div class="blind-q">?</div><div class="cicon">${b.icon}</div><div class="cname">${b.name}</div>`;
+    c.onclick = () => selectCell(b.id);
+    grid.appendChild(c);
+  });
+}
+function renderLives() {
+  const d = document.getElementById('lives-disp');
+  d.innerHTML = '';
+  for (let i = 0; i < G.maxLives; i++) {
+    const l = document.createElement('div');
+    l.className = 'life' + (i >= G.lives ? ' dead' : '');
+    l.textContent = '🕯️';
+    d.appendChild(l);
+  }
+}
+function selectCell(id) {
+  if (G.elim.has(id) || G.gameOver) return;
+  if (G.md === 'coop' && G.coopPhase === 'give') return; // p1 can't select for guessing
+  G.sel = id;
+  if (G.md === 'blind') G.revealed.add(id);
+  renderGrid();
+  document.getElementById('cell-info').textContent = `Kiválasztva: ${G.bldgs[id].icon} ${G.bldgs[id].name}`;
+  if (G.md !== 'coop' || G.coopPhase === 'guess') document.getElementById('guess-btn').disabled = false;
+}
+
+// ── CLUES ─────────────────────────────────────────────────────────────────────
+function revealClue() {
+  if (G.revIdx >= G.clues.length || G.gameOver) return;
+  if (G.md === 'coop' && G.coopPhase !== 'give') return;
+
+  const clue = G.clues[G.revIdx];
+  G.revIdx++;
+  if (G.md === 'coop') G.coopGivenClues++;
+
+  const list = document.getElementById('clues-list');
+  if (G.revIdx === 1) list.innerHTML = '';
+
+  const div = document.createElement('div');
+  const owner = G.md === 'coop' ? ' p1-clue' : (clue.isLie ? ' lie-c' : ' true-c');
+  div.className = 'clue' + owner;
+  const ownerBadge = G.md === 'coop' ? '<span class="clue-owner owner-p1">P1</span>' : '';
+  div.innerHTML = `<span class="clue-num">${G.revIdx}. TANÚ${ownerBadge}</span>${clue.text}`;
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
+
+  document.getElementById('clue-ctr').textContent = `${G.revIdx}/${G.clues.length}`;
+  document.getElementById('prog-fill').style.width = `${(G.revIdx/G.clues.length)*100}%`;
+
+  if (G.revIdx >= G.clues.length) document.getElementById('clue-btn').disabled = true;
+
+  autoElim();
+
+  if (G.md === 'coop') {
+    updateCoopUI();
+    if (G.coopGivenClues >= G.coopMaxClues) {
+      // Switch to guessing phase
+      G.coopPhase = 'guess';
+      updateCoopUI();
+      setMsg('🤝 Add át a készüléket a 2. játékosnak! Ő most tippelhet.');
+    } else {
+      setMsg(`🤝 1. Játékos: ${G.coopGivenClues}/${G.coopMaxClues} nyom adva. Adhatsz még, vagy add át a készüléket!`);
+      // Add "pass device" button
+      if (!document.getElementById('pass-btn')) {
+        const pb = document.createElement('button');
+        pb.id = 'pass-btn';
+        pb.className = 'ctrl-btn btn-sm';
+        pb.style.marginTop = '7px';
+        pb.textContent = '🤝 Átadom a készüléket';
+        pb.onclick = passDevice;
+        document.getElementById('city-grid').parentElement.appendChild(pb);
+      }
+    }
+  } else {
+    setMsg(`${G.revIdx}. nyom feltárva. Gondolkodj, majd tippelj!`);
+  }
+}
+
+function passDevice() {
+  G.coopPhase = 'guess';
+  updateCoopUI();
+  const pb = document.getElementById('pass-btn');
+  if (pb) pb.remove();
+  setMsg('🤝 Szia 2. Játékos! A nyomok alapján tippeld meg a város szívét!');
+}
+
+function autoElim() {
+  if (G.md === 'coop') return; // no auto-elim in coop (no lies either)
+  const truClues = G.clues.slice(0, G.revIdx).filter(c => !c.isLie);
+  G.bldgs.forEach(b => {
+    if (truClues.some(c => !c.check(b.id))) G.elim.add(b.id);
+  });
+  renderGrid();
+}
+
+// ── GUESS ─────────────────────────────────────────────────────────────────────
+function makeGuess() {
+  if (G.sel === null || G.gameOver) return;
+  const id = G.sel;
+
+  if (id === G.heartId) {
+    clearInterval(G.timerInt);
+    G.gameOver = true;
+    document.getElementById(`c${id}`).classList.add('flash-win');
+    G.score = calcScore();
+    document.getElementById('score-disp').textContent = G.score;
+    if (G.md === 'coop') {
+      G.coopScore[1] += G.score; // p2 scores
+      document.getElementById('coop-score-disp').textContent = G.coopScore[0] + G.coopScore[1];
+    }
+    setTimeout(() => endGame(true), 800);
+  } else {
+    G.lives--;
+    renderLives();
+    const cell = document.getElementById(`c${id}`);
+    cell.classList.add('flash-lose');
+    setTimeout(() => cell.classList.remove('flash-lose'), 450);
+
+    if (G.lives <= 0) {
+      clearInterval(G.timerInt);
+      G.gameOver = true;
+      setTimeout(() => endGame(false), 600);
+    } else {
+      G.elim.add(id);
+      G.sel = null;
+      document.getElementById('guess-btn').disabled = true;
+      document.getElementById('cell-info').textContent = '';
+      renderGrid();
+      const coopNote = G.md === 'coop' ? ' (2. Játékos tippel)' : '';
+      setMsg(`❌ Nem itt. ${G.lives} életkéd maradt${coopNote}. Próbálj újra!`);
+    }
+  }
+}
+
+// ── END ───────────────────────────────────────────────────────────────────────
+function endGame(won, customMsg) {
+  const heart = G.bldgs[G.heartId];
+  const lies = G.clues.filter(c => c.isLie);
+
+  document.getElementById('end-icon').textContent = won ? '⚜️' : '💀';
+  document.getElementById('end-title').textContent = won ? 'A Szív Felfedve!' : 'A Köd Elnyelett…';
+  document.getElementById('end-body').textContent = customMsg || (won
+    ? `Brilliáns! Megtaláltad a szívet: ${heart.icon} ${heart.name}. A köd felszáll, a város lélegzik.`
+    : `Az éjszaka győzött. A szív a ${heart.icon} ${heart.name} volt. Gyere vissza erősebbel!`);
+
+  let rev = `<strong>A szív:</strong> ${heart.icon} ${heart.name} (${heart.row+1}. sor, ${heart.col+1}. oszlop)`;
+  if (lies.length) rev += `<br><br><strong>Hazug nyomok (${lies.length}):</strong><br>` + lies.map((c,i) => `${i+1}. „${c.text}"`).join('<br>');
+  if (G.md === 'coop') rev += `<br><br><strong>Kooperatív körök:</strong> ${G.coopRound}. kör · ${G.coopGivenClues} nyom adva`;
+  document.getElementById('end-reveal').innerHTML = rev;
+
+  const se = document.getElementById('score-end');
+  if (G.md === 'time' || G.md === 'coop') {
+    se.style.display = 'block';
+    const total = G.md === 'coop' ? G.coopScore[0]+G.coopScore[1] : (won ? G.score : 0);
+    document.getElementById('score-end-num').textContent = total;
+  } else { se.style.display = 'none'; }
+
+  showScreen('s-end');
+}
+
+function goMenu() {
+  clearInterval(G.timerInt);
+  document.body.className = 't-classic';
+  showScreen('s-intro');
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function setMsg(html) { document.getElementById('msg').innerHTML = html; }
+
+// ── CLUE GENERATION ───────────────────────────────────────────────────────────
+function genClues(bldgs, heartId, sz, count, lieCount) {
+  const h = bldgs[heartId];
+  const others = bldgs.filter(b => b.id !== heartId);
+  const mDist = (a,b) => Math.abs(a.row-b.row)+Math.abs(a.col-b.col);
+  const adjDiag = (a,b) => Math.abs(a.row-b.row)<=1&&Math.abs(a.col-b.col)<=1&&a.id!==b.id;
+  const adjCard = (a,b) => (a.row===b.row&&Math.abs(a.col-b.col)===1)||(a.col===b.col&&Math.abs(a.row-b.row)===1);
+  const nbs = id => bldgs.filter(b => adjDiag(bldgs[id],b));
+  const isCorner = id => { const b=bldgs[id]; return (b.row===0||b.row===sz-1)&&(b.col===0||b.col===sz-1); };
+  const isEdge   = id => { const b=bldgs[id]; return !isCorner(id)&&(b.row===0||b.row===sz-1||b.col===0||b.col===sz-1); };
+  const rowNames = ['első','második','harmadik','negyedik','ötödik'];
+  const colNames = ['bal szélső','bal közép','középső','jobb közép','jobb szélső'];
+
+  const templates = [
+    () => {
+      if (isCorner(heartId)) return { text:`A szív sarokpozícióban áll.`, check: id=>isCorner(id) };
+      if (isEdge(heartId))   return { text:`A szív a perem mentén van, de nem sarkon.`, check: id=>isEdge(id) };
+      return { text:`A szív a belső területen rejlik.`, check: id=>!isCorner(id)&&!isEdge(id) };
+    },
+    () => {
+      const p = others[Math.floor(Math.random()*others.length)];
+      const d = mDist(h,p);
+      return { text:`A szív és a ${p.icon}${p.name} között ${d} lépés van.`, check: id=>mDist(bldgs[id],p)===d };
+    },
+    () => {
+      const nb = bldgs.filter(b=>adjCard(h,b));
+      if (!nb.length) return null;
+      const p = nb[Math.floor(Math.random()*nb.length)];
+      return { text:`A ${p.icon}${p.name} közvetlen szomszédja a szívnek.`, check: id=>adjCard(bldgs[id],p) };
+    },
+    () => {
+      const nonNb = bldgs.filter(b=>b.id!==heartId&&!adjDiag(h,b));
+      if (!nonNb.length) return null;
+      const p = nonNb[Math.floor(Math.random()*nonNb.length)];
+      return { text:`A szív messze van a ${p.icon}${p.name}-tól, nem érintkeznek.`, check: id=>!adjDiag(bldgs[id],p)&&id!==p.id };
+    },
+    () => ({ text:`A szív a ${rowNames[Math.min(h.row,4)]} sorban áll.`, check: id=>bldgs[id].row===h.row }),
+    () => ({ text:`A szív a ${colNames[Math.min(h.col,4)]} oszlopban van.`, check: id=>bldgs[id].col===h.col }),
+    () => {
+      const p = others[Math.floor(Math.random()*others.length)];
+      if (h.row===p.row) return { text:`A szív és a ${p.icon}${p.name} egy sorban van.`, check: id=>bldgs[id].row===p.row };
+      return { text:`A szív más sorban van, mint a ${p.icon}${p.name}.`, check: id=>bldgs[id].row!==p.row };
+    },
+    () => {
+      const p = others[Math.floor(Math.random()*others.length)];
+      if (h.col===p.col) return { text:`A szív és a ${p.icon}${p.name} azonos oszlopban áll.`, check: id=>bldgs[id].col===p.col };
+      return { text:`A szív más oszlopban van, mint a ${p.icon}${p.name}.`, check: id=>bldgs[id].col!==p.col };
+    },
+    () => {
+      const cnt = nbs(heartId).length;
+      return { text:`A szívnek pontosan ${cnt} szomszédja van (átlósan is).`, check: id=>nbs(id).length===cnt };
+    },
+    () => {
+      const it = h.col < sz/2, ib = h.row < sz/2;
+      const quad = (ib?'felső':'alsó')+' '+(it?'bal':'jobb');
+      return { text:`A szív a ${quad} negyedben van.`, check: id=>(bldgs[id].row<sz/2)===ib&&(bldgs[id].col<sz/2)===it };
+    },
+    () => {
+      const p = others[Math.floor(Math.random()*others.length)];
+      const d = mDist(h,p);
+      if (d > 1) return { text:`A ${p.icon}${p.name} és a szív nem szomszédos.`, check: id=>mDist(bldgs[id],p)>1 };
+      return { text:`A ${p.icon}${p.name} és a szív közel van egymáshoz.`, check: id=>mDist(bldgs[id],p)<=1 };
+    },
+  ];
+
+  const clues = [];
+  const usedT = new Set();
+  let att = 0;
+  while (clues.length < count && att < 90) {
+    att++;
+    const ti = Math.floor(Math.random()*templates.length);
+    if (usedT.has(ti)) continue;
+    const r = templates[ti]();
+    if (!r) continue;
+    if (!r.check(heartId)) continue;
+    const elim = bldgs.filter(b=>b.id!==heartId&&!r.check(b.id)).length;
+    if (elim === 0) continue;
+    usedT.add(ti);
+    clues.push({...r, isLie:false});
+  }
+
+  // Apply lies
+  let lc = 0;
+  const cands = [...clues];
+  while (lc < lieCount && cands.length > 0) {
+    const idx = Math.floor(Math.random()*cands.length);
+    const cl = cands.splice(idx,1)[0];
+    const orig = cl.check;
+    cl.isLie = true;
+    cl.check = id => !orig(id);
+    lc++;
+  }
+
+  return shuffle(clues).slice(0, count);
+}
+
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
